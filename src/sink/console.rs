@@ -7,27 +7,33 @@ pub struct Console {
 
 impl Sink for Console {
     fn submit_metric(&self, metric: metric::Metric, _flush_first: bool) {
-        println!("submit_metric: {metric:#?}");
+        println!("[{}] submit_metric: {metric:#?}", self.check_id);
     }
 
     fn submit_service_check(&self, service_check: service_check::ServiceCheck) {
-        println!("submit_service_check: {service_check:#?}");
+        println!(
+            "[{}] submit_service_check: {service_check:#?}",
+            self.check_id
+        );
     }
 
     fn submit_event(&self, event: event::Event) {
-        println!("submit_event: {event:#?}");
+        println!("[{}] submit_event: {event:#?}", self.check_id);
     }
 
     fn submit_histogram(&self, histogram: histogram::Histrogram, _flush_first: bool) {
-        println!("submit_histogram: {histogram:#?}");
+        println!("[{}] submit_histogram: {histogram:#?}", self.check_id);
     }
 
     fn submit_event_platform_event(&self, event: event_platform::Event) {
-        println!("submit_event_platform_event: {event:#?}");
+        println!(
+            "[{}] submit_event_platform_event: {event:#?}",
+            self.check_id
+        );
     }
 
     fn log(&self, level: log::Level, message: String) {
-        println!("[{level:?}] {message}")
+        println!("[{}] [{level:?}] {message}", self.check_id)
     }
 }
 
