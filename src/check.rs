@@ -7,8 +7,10 @@ pub type InstanceCfg = Mapping;
 use async_trait::async_trait;
 
 #[async_trait]
-pub trait Check<'a> {
-    fn build(sink: &'a dyn Sink, init_cfg: &InitCfg, instance_cfg: &InstanceCfg) -> Self
+pub trait Check: Send + Sync {
+    type Snk: Sink + Send + Sync;
+
+    fn build(sink: Self::Snk, init_cfg: InitCfg, instance_cfg: InstanceCfg) -> Self
     where
         Self: Sized;
 

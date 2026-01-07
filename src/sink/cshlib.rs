@@ -217,9 +217,9 @@ impl Sink for SharedLibrary {
 }
 
 #[tokio::main(flavor = "current_thread")]
-async fn async_run_check<'a, C>(check: &mut C) -> Result<()>
+async fn async_run_check<C>(check: &mut C) -> Result<()>
 where
-    C: Check<'a>,
+    C: Check<Snk = SharedLibrary>,
 {
     check.run().await
 }
@@ -231,7 +231,7 @@ fn run_check<C>(
     instance_config: &str,
 ) -> Result<()>
 where
-    for<'a> C: Check<'a>,
+    C: Check<Snk = SharedLibrary>,
 {
     let init_config: serde_yaml::Mapping =
         serde_yaml::from_str(init_config).with_context(|| "Failed to parse init configuration")?;
@@ -239,7 +239,7 @@ where
         .with_context(|| "Failed to pars instance configuration")?;
 
     let shlib = SharedLibrary::new(check_id, callback);
-    let mut check = C::build(&shlib, &init_config, &instance_config);
+    let mut check = C::build(shlib, init_config, instance_config);
     async_run_check(&mut check)
 }
 
@@ -282,7 +282,7 @@ fn run_impl<C>(
     instance_config: *const c_char,
 ) -> Result<()>
 where
-    for<'a> C: Check<'a>,
+    C: Check<Snk = SharedLibrary>,
 {
     let callback = unsafe { &*callback }; // FIXME check for nullptr
     let check_id = str_from_ptr(check_id).ok_or(anyhow!("invalid check_id"))?;
@@ -300,7 +300,7 @@ pub fn run<C>(
     callback: *const callback::Callback,
     error: *mut *const c_char,
 ) where
-    for<'a> C: Check<'a>,
+    C: Check<Snk = SharedLibrary>,
 {
     let res = run_impl::<C>(callback, check_id, init_config, instance_config);
     if let Err(err) = res {
