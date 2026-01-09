@@ -10,6 +10,7 @@ use async_trait::async_trait;
 pub trait Check: Send + Sync {
     type Snk: Sink + Send + Sync;
 
+    // TODO async?
     fn build(sink: Self::Snk, init_cfg: InitCfg, instance_cfg: InstanceCfg) -> Self
     where
         Self: Sized;

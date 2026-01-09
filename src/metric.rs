@@ -18,5 +18,4 @@ pub struct Metric {
     pub name: String,
     pub value: f64,
     pub tags: Tags,
-    pub hostname: String,
 }

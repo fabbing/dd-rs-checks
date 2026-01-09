@@ -14,6 +14,5 @@ pub struct ServiceCheck {
     pub name: String,
     pub status: Status,
     pub tags: Tags,
-    pub hostname: String,
     pub message: String,
 }

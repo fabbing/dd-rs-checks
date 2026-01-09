@@ -6,7 +6,6 @@ pub struct Event {
     pub text: String,
     pub timestamp: u64,
     pub priority: String,
-    pub hostname: String,
     pub tags: Tags,
     pub alert_type: String,
     pub aggregation_key: String,

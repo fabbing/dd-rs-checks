@@ -7,6 +7,5 @@ pub struct Histrogram {
     pub lower_bound: f32,
     pub upper_bound: f32,
     pub monotonic: i32,
-    pub hostname: String,
     pub tags: Tags,
 }

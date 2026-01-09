@@ -3,6 +3,7 @@ use std::ffi::{CStr, CString};
 use std::str::FromStr;
 
 use anyhow::{Context, anyhow};
+use async_trait::async_trait;
 use libc::{c_char, c_double, c_float, c_int, c_longlong, c_ulong};
 
 use crate::Result;
@@ -107,10 +108,11 @@ impl SharedLibrary {
     }
 }
 
+#[async_trait]
 impl Sink for SharedLibrary {
-    fn submit_metric(&self, metric: metric::Metric, flush_first: bool) {
+    async fn submit_metric(&self, metric: metric::Metric, flush_first: bool) {
         let name = to_cstring(metric.name);
-        let hostname = to_cstring(metric.hostname);
+        let hostname = to_cstring("");
         let tags = map_to_cstring_array(&metric.tags);
         let tags = to_cchar_array(&tags);
 
@@ -127,9 +129,9 @@ impl Sink for SharedLibrary {
         }
     }
 
-    fn submit_service_check(&self, service_check: service_check::ServiceCheck) {
+    async fn submit_service_check(&self, service_check: service_check::ServiceCheck) {
         let name = to_cstring(service_check.name);
-        let hostname = to_cstring(service_check.hostname);
+        let hostname = to_cstring("");
         let message = to_cstring(service_check.message);
         let tags = map_to_cstring_array(&service_check.tags);
         let tags = to_cchar_array(&tags);
@@ -146,11 +148,11 @@ impl Sink for SharedLibrary {
         }
     }
 
-    fn submit_event(&self, event: event::Event) {
+    async fn submit_event(&self, event: event::Event) {
         let title = to_cstring(event.title);
         let text = to_cstring(event.text);
         let priority = to_cstring(event.priority);
-        let hostname = to_cstring(event.hostname);
+        let hostname = to_cstring("");
         let alert_type = to_cstring(event.alert_type);
         let aggregation_key = to_cstring(event.aggregation_key);
         let source_type_name = to_cstring(event.source_type_name);
@@ -176,9 +178,9 @@ impl Sink for SharedLibrary {
         }
     }
 
-    fn submit_histogram(&self, histogram: histogram::Histrogram, flush_first: bool) {
+    async fn submit_histogram(&self, histogram: histogram::Histrogram, flush_first: bool) {
         let metric_name = to_cstring(histogram.metric_name);
-        let hostname = to_cstring(histogram.hostname);
+        let hostname = to_cstring("");
         let tags = map_to_cstring_array(&histogram.tags);
         let tags = to_cchar_array(&tags);
 
@@ -197,7 +199,7 @@ impl Sink for SharedLibrary {
         }
     }
 
-    fn submit_event_platform_event(&self, event: event_platform::Event) {
+    async fn submit_event_platform_event(&self, event: event_platform::Event) {
         let event_data = to_cstring(event.event);
         let event_type = to_cstring(event.event_type);
 
@@ -211,7 +213,7 @@ impl Sink for SharedLibrary {
         }
     }
 
-    fn log(&self, level: log::Level, message: String) {
+    async fn log(&self, level: log::Level, message: String) {
         println!("[{level:?}] {message}")
     }
 }
